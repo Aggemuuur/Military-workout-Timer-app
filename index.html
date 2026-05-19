@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Military Workout</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    h1 {
+      margin-bottom: 30px;
+    }
+
+    button {
+      width: 100%;
+      padding: 16px;
+      margin: 10px 0;
+      border: none;
+      border-radius: 12px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .menu button {
+      background: #1e293b;
+      color: white;
+    }
+
+    .menu button:hover {
+      background: #334155;
+    }
+
+    .start-btn {
+      background: #22c55e;
+      color: white;
+    }
+
+    .pause-btn {
+      background: #f59e0b;
+      color: white;
+    }
+
+    .back-btn {
+      background: #ef4444;
+      color: white;
+    }
+
+    .phase {
+      font-size: 22px;
+      color: #38bdf8;
+      margin-bottom: 20px;
+    }
+
+    .exercise {
+      font-size: 34px;
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+
+    .exercise-image {
+      width: 100%;
+      max-width: 280px;
+      height: 280px;
+      object-fit: cover;
+      border-radius: 20px;
+      border: 3px solid #334155;
+      margin-bottom: 20px;
+    }
+
+    .timer {
+      font-size: 100px;
+      font-weight: bold;
+      margin: 20px 0;
+    }
+
+    .next {
+      color: #94a3b8;
+      font-size: 18px;
+    }
+
+    .overview-item {
+      background: #1e293b;
+      padding: 14px;
+      border-radius: 12px;
+      margin: 10px 0;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- MENU -->
+  <div id="menuScreen" class="menu">
+    <h1>Military Workout</h1>
+    <button onclick="loadWorkout('pass1')">PASS 1 – Full Body Strength</button>
+    <button onclick="loadWorkout('pass2')">PASS 2 – Core + Överkropp</button>
+    <button onclick="loadWorkout('pass3')">PASS 3 – Legs & Conditioning</button>
+    <button onclick="loadWorkout('pass4')">PASS 4 – Military Circuit</button>
+    <button onclick="loadWorkout('pass5')">PASS 5 – Strength Endurance</button>
+    <button onclick="loadWorkout('pass6')">PASS 6 – Recovery</button>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div id="overviewScreen" class="hidden">
+    <div class="phase" id="overviewTitle">PASS</div>
+    <div id="overviewExercises"></div>
+    <button class="start-btn" onclick="beginCountdown()">STARTA PASSET</button>
+    <button class="back-btn" onclick="backToMainMenu()">TILLBAKA</button>
+  </div>
+
+  <!-- WORKOUT -->
+  <div id="workoutScreen" class="hidden">
+    <div class="phase" id="phase">PASS</div>
+    <div class="exercise" id="exercise">Exercise</div>
+    <img id="exerciseImage" class="exercise-image" src="" alt="Övning">
+    <div class="timer" id="timer">10</div>
+    <div class="next" id="nextExercise">Nästa övning</div>
+    <button class="pause-btn" onclick="pauseWorkout()">PAUSE</button>
+    <button class="back-btn" onclick="backToOverview()">STOPP / TILLBAKA</button>
+  </div>
+
+</div>
+
+<script>
+const menuScreen = document.getElementById("menuScreen");
+const overviewScreen = document.getElementById("overviewScreen");
+const workoutScreen = document.getElementById("workoutScreen");
+const overviewTitle = document.getElementById("overviewTitle");
+const overviewExercises = document.getElementById("overviewExercises");
+const phaseEl = document.getElementById("phase");
+const exerciseEl = document.getElementById("exercise");
+const timerEl = document.getElementById("timer");
+const nextExerciseEl = document.getElementById("nextExercise");
+const imageEl = document.getElementById("exerciseImage");
+
+const workouts = {
+  pass1: [
+    { name: "Air Squats", work: 45, rest: 15 },
+    { name: "Push-Ups", work: 45, rest: 15 },
+    { name: "Glute Bridge", work: 45, rest: 15 },
+    { name: "Planka", work: 45, rest: 15 },
+    { name: "Mountain Climbers", work: 45, rest: 15 }
+  ],
+  pass2: [
+    { name: "Push-Ups", work: 40, rest: 20 },
+    { name: "Shoulder Taps", work: 40, rest: 20 },
+    { name: "Dead Bug", work: 40, rest: 20 },
+    { name: "Bear Hold", work: 40, rest: 20 },
+    { name: "Side Plank", work: 40, rest: 20 }
+  ],
+  pass3: [
+    { name: "Squats", work: 30, rest: 15 },
+    { name: "Reverse Lunges", work: 30, rest: 15 },
+    { name: "Wall Sit", work: 30, rest: 15 },
+    { name: "Step Back Burpees", work: 30, rest: 15 },
+    { name: "Calf Raises", work: 30, rest: 15 }
+  ],
+  pass4: [
+    { name: "Squats", work: 45, rest: 15 },
+    { name: "Push-Ups", work: 45, rest: 15 },
+    { name: "Mountain Climbers", work: 45, rest: 15 },
+    { name: "Planka", work: 45, rest: 15 },
+    { name: "Reverse Lunges", work: 45, rest: 15 }
+  ],
+  pass5: [
+    { name: "Squats + Push-Ups", work: 60, rest: 15 },
+    { name: "Mountain Climbers + Planka", work: 60, rest: 15 },
+    { name: "Lunges", work: 60, rest: 15 }
+  ],
+  pass6: [
+    { name: "Cat Cow", work: 45, rest: 15 },
+    { name: "Hip Openers", work: 45, rest: 15 },
+    { name: "Stretching", work: 45, rest: 15 }
+  ]
+};
+
+const workoutNames = {
+  pass1: "PASS 1 – Full Body Strength",
+  pass2: "PASS 2 – Core + Överkropp",
+  pass3: "PASS 3 – Legs & Conditioning",
+  pass4: "PASS 4 – Military Circuit",
+  pass5: "PASS 5 – Strength Endurance",
+  pass6: "PASS 6 – Recovery"
+};
+
+const exerciseImages = {
+  "Air Squats": "https://images.unsplash.com/photo-1517836357463-d25dfeac3438",
+  "Push-Ups": "https://images.unsplash.com/photo-1598971639058-fab3c3109a00",
+  "Glute Bridge": "https://images.unsplash.com/photo-1518611012118-696072aa579a",
+  "Planka": "https://images.unsplash.com/photo-1518611012118-696072aa579a",
+  "Mountain Climbers": "https://images.unsplash.com/photo-1517838277536-f5f99be501cd",
+  "Shoulder Taps": "https://images.unsplash.com/photo-1518611012118-696072aa579a",
+  "Dead Bug": "https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b",
+  "Bear Hold": "https://images.unsplash.com/photo-1517836357463-d25dfeac3438",
+  "Side Plank": "https://images.unsplash.com/photo-1518611012118-696072aa579a",
+  "Squats": "https://images.unsplash.com/photo-1517836357463-d25dfeac3438",
+  "Reverse Lunges": "https://images.unsplash.com/photo-1518611012118-696072aa579a",
+  "Wall Sit": "https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b",
+  "Step Back Burpees": "https://images.unsplash.com/photo-1517838277536-f5f99be501cd",
+  "Calf Raises": "https://images.unsplash.com/photo-1518611012118-696072aa579a",
+  "Lunges": "https://images.unsplash.com/photo-1518611012118-696072aa579a",
+  "Cat Cow": "https://images.unsplash.com/photo-1506126613408-eca07ce68773",
+  "Hip Openers": "https://images.unsplash.com/photo-1506126613408-eca07ce68773",
+  "Stretching": "https://images.unsplash.com/photo-1506126613408-eca07ce68773"
+};
+
+let currentWorkout = [];
+let currentWorkoutName = "";
+let currentExercise = 0;
+let currentTime = 0;
+let isRest = false;
+let paused = false;
+let interval = null;
+
+function loadWorkout(name) {
+  if (!workouts[name]) return;
+
+  currentWorkout = workouts[name];
+  currentWorkoutName = workoutNames[name];
+  currentExercise = 0;
+  currentTime = currentWorkout[0].work;
+  isRest = false;
+
+  menuScreen.classList.add("hidden");
+  overviewScreen.classList.remove("hidden");
+
+  overviewTitle.innerText = currentWorkoutName;
+  overviewExercises.innerHTML = "";
+
+  currentWorkout.forEach((exercise, index) => {
+    overviewExercises.innerHTML += `
+      <div class="overview-item">
+        <strong>${index + 1}. ${exercise.name}</strong>
+        <br><br>
+        ${exercise.work} sek arbete
+        <br>
+        ${exercise.rest} sek vila
+      </div>
+    `;
+  });
+}
+
+function beginCountdown() {
+  if (!currentWorkout || currentWorkout.length === 0) return;
+
+  overviewScreen.classList.add("hidden");
+  workoutScreen.classList.remove("hidden");
+
+  let countdown = 10;
+
+  phaseEl.innerText = currentWorkoutName;
+  exerciseEl.innerText = "STARTAR";
+  timerEl.innerText = countdown;
+  nextExerciseEl.innerText = "Första övning: " + currentWorkout[0].name;
+
+  const firstImage = exerciseImages[currentWorkout[0].name];
+  if (firstImage) {
+    imageEl.src = firstImage;
+  }
+
+  clearInterval(interval);
+
+  interval = setInterval(() => {
+    countdown--;
+    timerEl.innerText = countdown;
+
+    if (countdown <= 0) {
+      clearInterval(interval);
+      updateUI();
+      startWorkout();
+    }
+  }, 1000);
+}
+
+function updateUI() {
+  if (!currentWorkout[currentExercise]) return;
+
+  const current = currentWorkout[currentExercise];
+  phaseEl.innerText = currentWorkoutName;
+
+  if (isRest) {
+    exerciseEl.innerText = "VILA";
+  } else {
+    exerciseEl.innerText = current.name;
+  }
+
+  const currentImage = exerciseImages[current.name];
+  if (currentImage) {
+    imageEl.src = currentImage;
+  } else {
+    imageEl.src = "";
+  }
+
+  timerEl.innerText = currentTime;
+
+  if (currentExercise + 1 < currentWorkout.length) {
+    nextExerciseEl.innerText = "Nästa: " + currentWorkout[currentExercise + 1].name;
+  } else {
+    nextExerciseEl.innerText = "Sista övningen";
+  }
+}
+
+function startWorkout() {
+  clearInterval(interval);
+
+  interval = setInterval(() => {
+    if (paused) return;
+
+    currentTime--;
+
+    if (currentTime <= 0) {
+      beep();
+
+      if (!isRest) {
+        isRest = true;
+        currentTime = currentWorkout[currentExercise].rest;
+      } else {
+        isRest = false;
+        currentExercise++;
+
+        if (currentExercise >= currentWorkout.length) {
+          clearInterval(interval);
+          phaseEl.innerText = currentWorkoutName;
+          exerciseEl.innerText = "Workout Complete ✔";
+          timerEl.innerText = "";
+          nextExerciseEl.innerText = "";
+          return;
+        }
+
+        currentTime = currentWorkout[currentExercise].work;
+      }
+    }
+
+    updateUI();
+  }, 1000);
+}
+
+function pauseWorkout() {
+  paused = !paused;
+  if (paused) {
+    phaseEl.innerText = currentWorkoutName + " (PAUSAD)";
+  } else {
+    updateUI();
+  }
+}
+
+function backToOverview() {
+  clearInterval(interval);
+  paused = false;
+  workoutScreen.classList.add("hidden");
+  overviewScreen.classList.remove("hidden");
+}
+
+function backToMainMenu() {
+  overviewScreen.classList.add("hidden");
+  menuScreen.classList.remove("hidden");
+}
+
+function beep() {
+  const audio = new Audio("https://actions.google.com/sounds/v1/alarms/beep_short.ogg");
+  audio.play().catch(err => console.log("Ljudblockering förhindrad"));
+}
+</script>
+
+</body>
+</html>
